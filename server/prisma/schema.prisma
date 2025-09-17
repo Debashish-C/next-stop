@@ -1,15 +1,95 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid()) // Clerk user ID
+  email       String       @unique
+  name        String?
+  buses       Bus[]
+  drivers     Driver[]
+  contractors Contractor[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Bus {
+  id           Int           @id @default(autoincrement())
+  name         String
+  numberPlate  String        @unique
+  route        String
+  managerId    String
+  manager      User          @relation(fields: [managerId], references: [id])
+  drivers      Driver[]
+  contractors  Contractor[]
+  revenues     Revenue[]
+  maintenances Maintenance[]
+  payments     Payment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Driver {
+  id        Int       @id @default(autoincrement())
+  name      String
+  phone     String
+  managerId String
+  manager   User      @relation(fields: [managerId], references: [id])
+  busId     Int?
+  bus       Bus?      @relation(fields: [busId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Payment   Payment[]
+}
+
+model Contractor {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  managerId String
+  manager   User     @relation(fields: [managerId], references: [id])
+  busId     Int?
+  bus       Bus?     @relation(fields: [busId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Revenue {
+  id        Int      @id @default(autoincrement())
+  busId     Int
+  bus       Bus      @relation(fields: [busId], references: [id])
+  amount    Float
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Maintenance {
+  id          Int      @id @default(autoincrement())
+  busId       Int
+  bus         Bus      @relation(fields: [busId], references: [id])
+  description String
+  cost        Float
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  busId       Int
+  bus         Bus      @relation(fields: [busId], references: [id])
+  driverId    Int?
+  driver      Driver?  @relation(fields: [driverId], references: [id])
+  amount      Float
+  date        DateTime @default(now())
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -1,3 +1,11 @@
+"use client";
+import {
+  SignedIn,
+  SignedOut,
+  SignInButton,
+  SignUpButton,
+} from "@clerk/clerk-react";
+import { UserButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,12 +16,23 @@ export default function Home() {
         <h1 className="font-serif font-semibold sm:text-xl text-[20px]">
           NEXT <br /> <span className="pl-4">STOP</span>
         </h1>
-        <Link
-          href="/login"
-          className="sm:pl-3 pl-2  sm:pr-3 pr-2 sm:p-2 p-1 border sm:rounded-md rounded hover:bg-slate-100"
-        >
-          Log In
-        </Link>
+        <div className="flex justify-center items-center">
+          <SignedOut>
+            <SignUpButton>
+              <button className="pl-4 pr-4 font-medium cursor-pointer hover:bg-gradient-to-r hover:from-amber-600 hover:to-amber-300 shadow-md p-1 border rounded-md ">
+                log in
+              </button>
+            </SignUpButton>
+            {/* <SignUpButton>
+              <button className="border pl-3 pr-3 p-1 rounded-lg cursor-pointer hover:bg-slate-100">
+                Sign Up
+              </button>
+            </SignUpButton> */}
+          </SignedOut>
+          <SignedIn>
+            <UserButton />
+          </SignedIn>
+        </div>
       </div>
       <div className="pt-12 pb-10 flex flex-col justify-center gap-2 items-center">
         <h1 className="sm:text-5xl text-4xl text-center font-stretch-expanded font-serif font-bold bg-gradient-to-r from-blue-600 via-green-500 to-indigo-400 text-transparent bg-clip-text">
