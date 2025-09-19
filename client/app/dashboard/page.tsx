@@ -1,133 +1,201 @@
-import React from "react";
+"use client";
 
-const bus = {
-  active: 43,
-  maintenance: 7,
-};
+import React, { useEffect, useState } from "react";
+import { useUser, useAuth } from "@clerk/nextjs";
+import { motion } from "framer-motion";
+import {
+  FiTruck,
+  FiUser,
+  FiUsers,
+  FiCreditCard,
+  FiSettings,
+} from "react-icons/fi";
 
-const driver = {
-  active: 95,
-  absent: 32,
-};
+export default function Dashboard() {
+  const { user, isSignedIn } = useUser();
 
-const conductors = {
-  active: 100,
-  absent: 9,
-};
+  const { getToken } = useAuth();
 
-const busPercentage = (bus.active / (bus.active + bus.maintenance)) * 100;
-const driverPercentage =
-  (driver.active / (driver.active + driver.absent)) * 100;
-const conductorPercentage =
-  (conductors.active / (conductors.active + conductors.absent)) * 100;
+  const [busStats, setBusStats] = useState({ active: 0, maintenance: 0 });
+  const [driverStats, setDriverStats] = useState({ active: 0, absent: 0 });
+  const [conductorStats, setConductorStats] = useState({
+    active: 0,
+    absent: 0,
+  });
+  const [revenue, setRevenue] = useState(32000);
+  const [maintenanceCost, setMaintenanceCost] = useState(3000);
 
-export default function Page() {
+  const busPercentage =
+    busStats.active + busStats.maintenance > 0
+      ? (busStats.active / (busStats.active + busStats.maintenance)) * 100
+      : 0;
+  const driverPercentage =
+    driverStats.active + driverStats.absent > 0
+      ? (driverStats.active / (driverStats.active + driverStats.absent)) * 100
+      : 0;
+  const conductorPercentage =
+    conductorStats.active + conductorStats.absent > 0
+      ? (conductorStats.active /
+          (conductorStats.active + conductorStats.absent)) *
+        100
+      : 0;
+
+  // useEffect(() => {
+  //   if (isSignedIn && user) {
+  //     const fetchStats = async () => {
+  //       try {
+  //         const res = await fetch("http://localhost:5173/dashboard/stats", {
+  //           method: "POST",
+  //           headers: { "Content-Type": "application/json" },
+  //           body: JSON.stringify({ managerId: user.id }),
+  //         });
+  //         if (!res.ok) throw new Error("Failed to fetch stats");
+  //         const data = await res.json();
+  //         setBusStats(data.buses);
+  //         setDriverStats(data.drivers);
+  //         setConductorStats(data.conductors);
+  //         setRevenue(data.revenue);
+  //         setMaintenanceCost(data.maintenance);
+  //       } catch (error) {
+  //         console.error("Error fetching stats:", error);
+  //       }
+  //     };
+  //     fetchStats();
+  //   }
+  // }, [isSignedIn, user, getToken]);
+
   return (
-    <div className="flex flex-wrap justify-around p-8 gap-8">
-      <div className="flex-grow p-6 pt-4 max-w-4xl">
-        <div className="w-full min-h-88 p-4 border rounded-xl border-gray-200 shadow-lg overflow-hidden flex justify-center items-center">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4010.7663019085107!2d77.40623377531935!3d23.207168679044926!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397c43d3e4af9601%3A0x12bdd9a8fcdd4fb4!2sHostel%20no%209%20Manit%20Bhopal!5e1!3m2!1sen!2sin!4v1757759384539!5m2!1sen!2sin"
-            width="740"
-            height="450"
-            style={{ border: 0 }}
-            // allowfullscreen=""
-            loading="lazy"
-            className="rounded-lg"
-            // referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </div>
-
-        <div className="flex flex-wrap justify-around pt-12 gap-8">
-          <div className="flex flex-col p-6 gap-4 border min-w-80 rounded-lg bg-white shadow-lg border-gray-200 justify-around items-center">
-            <div className="flex w-full justify-between items-center">
-              <h1 className="font-semibold font-mono">Revenue</h1>
-              <select className="border-gray-300 rounded-md">
-                <option value="today">Today</option>
-                <option value="week">Week</option>
-                <option value="month">Month</option>
-                <option value="year">Year</option>
-              </select>
-            </div>
-            <div>
-              <h1 className="text-2xl text-green-500 font-bold">₹32,000</h1>
-            </div>
-            <div className="w-full flex justify-between">
-              <button className="px-3 py-2 rounded-lg hover:bg-blue-600 bg-blue-500 text-sm text-white">
-                Receipt
-              </button>
-              <button className="px-3 py-2 text-sm border-slate-300 rounded-lg shadow-sm hover:bg-blue-100 border bg-slate-50 text-black">
-                Add Revenue
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-col p-6 gap-4 border min-w-80 rounded-lg bg-white shadow-lg border-gray-200 justify-around items-center">
-            <div className="flex w-full justify-between items-center">
-              <h1 className="font-semibold font-mono">Maintenance</h1>
-              <select className="border-gray-300 rounded-md">
-                <option value="today">Today</option>
-                <option value="week">Week</option>
-                <option value="month">Month</option>
-                <option value="year">Year</option>
-              </select>
-            </div>
-            <div>
-              <h1 className="text-2xl text-red-500 font-bold">₹3,000</h1>
-            </div>
-            <div className="w-full flex justify-between">
-              <button className="px-3 py-2 rounded-lg hover:bg-blue-600 bg-blue-500 text-sm text-white">
-                Receipt
-              </button>
-              <button className="px-3 py-2 text-sm border-slate-300 rounded-lg shadow-sm hover:bg-blue-100 border bg-slate-50 text-black">
-                Add Maintenance
-              </button>
-            </div>
-          </div>
-        </div>
+    <div className="p-8 flex flex-col gap-8 bg-gray-50 min-h-screen">
+      {/* Top Stats Cards */}
+      <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <DashboardCard
+          title="Revenue"
+          value={`₹${revenue.toLocaleString()}`}
+          icon={<FiCreditCard className="text-green-500" />}
+          percentage={5}
+          subtitle="from last week"
+          bg="bg-gradient-to-r from-green-100 to-green-200"
+        />
+        <DashboardCard
+          title="Maintenance"
+          value={`₹${maintenanceCost.toLocaleString()}`}
+          icon={<FiSettings className="text-red-500" />}
+          percentage={-2}
+          subtitle="from last week"
+          bg="bg-gradient-to-r from-red-100 to-red-200"
+        />
+        <StatProgressCard
+          title="Buses"
+          icon={<FiTruck className="text-blue-500" />}
+          active={busStats.active}
+          inactive={busStats.maintenance}
+          percentage={busPercentage}
+        />
+        <StatProgressCard
+          title="Drivers"
+          icon={<FiUser className="text-yellow-500" />}
+          active={driverStats.active}
+          inactive={driverStats.absent}
+          percentage={driverPercentage}
+        />
       </div>
 
-      <div className="flex flex-col gap-8 pt-4 w-full md:w-80">
-        <div className="p-4 flex flex-col gap-4 border border-gray-200 shadow-lg rounded-md text-start w-full">
-          <h1 className="w-full text-center font-mono font-semibold">BUS</h1>
-          <div className="w-full h-8 rounded-2xl border bg-gray-200">
-            <div
-              className="rounded-2xl bg-green-500 h-full"
-              style={{ width: `${busPercentage}%` }}
-            ></div>
-          </div>
-          <h1 className="pl-4">Active: {bus.active}</h1>
-          <h1 className="pl-4">Maintenance: {bus.maintenance}</h1>
-        </div>
+      {/* Conductor Card */}
+      <div className="md:w-1/2 w-full">
+        <StatProgressCard
+          title="Conductors"
+          icon={<FiUsers className="text-purple-500" />}
+          active={conductorStats.active}
+          inactive={conductorStats.absent}
+          percentage={conductorPercentage}
+        />
+      </div>
 
-        <div className="p-4 flex flex-col gap-4 border border-gray-200 shadow-lg rounded-md text-start w-full">
-          <h1 className="w-full text-center font-mono font-semibold">
-            Drivers
-          </h1>
-          <div className="w-full h-8 rounded-2xl border bg-gray-200">
-            <div
-              className="rounded-2xl bg-green-500 h-full"
-              style={{ width: `${driverPercentage}%` }}
-            ></div>
-          </div>
-          <h1 className="pl-4">Active: {driver.active}</h1>
-          <h1 className="pl-4">Absent: {driver.absent}</h1>
-        </div>
-
-        <div className="p-4 flex flex-col gap-4 border border-gray-200 shadow-lg rounded-md text-start w-full">
-          <h1 className="w-full text-center font-mono font-semibold">
-            Conductors
-          </h1>
-          <div className="w-full h-8 rounded-2xl border bg-gray-200">
-            <div
-              className="rounded-2xl bg-green-500 h-full"
-              style={{ width: `${conductorPercentage}%` }}
-            ></div>
-          </div>
-          <h1 className="pl-4">Active: {conductors.active}</h1>
-          <h1 className="pl-4">Absent: {conductors.absent}</h1>
+      {/* Upcoming Trips */}
+      <div className="bg-white p-6 rounded-xl shadow-md">
+        <h2 className="text-xl font-semibold mb-4">Upcoming Trips</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-blue-100">
+              <tr>
+                <th className="p-3 rounded-tl-lg">Bus</th>
+                <th className="p-3">Route</th>
+                <th className="p-3">Departure</th>
+                <th className="p-3 rounded-tr-lg">Seats</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="hover:bg-gray-50 border-b">
+                <td className="p-3">BUS-101</td>
+                <td className="p-3">Bhopal → Indore</td>
+                <td className="p-3">10:30 AM</td>
+                <td className="p-3">34 / 40</td>
+              </tr>
+              <tr className="hover:bg-gray-50 border-b">
+                <td className="p-3">BUS-202</td>
+                <td className="p-3">Delhi → Agra</td>
+                <td className="p-3">1:00 PM</td>
+                <td className="p-3">22 / 40</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
+  );
+}
+
+// Modern Dashboard Card
+function DashboardCard({ title, value, icon, percentage, subtitle, bg }: any) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.03 }}
+      className={`p-6 rounded-xl shadow-lg flex flex-col gap-2 ${bg}`}
+    >
+      <div className="flex items-center gap-3">
+        <div className="text-2xl">{icon}</div>
+        <h2 className="text-lg font-semibold">{title}</h2>
+      </div>
+      <h3 className="text-2xl font-bold">{value}</h3>
+      <p
+        className={`text-sm ${
+          percentage >= 0 ? "text-green-500" : "text-red-500"
+        }`}
+      >
+        {percentage >= 0 ? `+${percentage}%` : `${percentage}%`} {subtitle}
+      </p>
+      <button className="mt-4 px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600 transition">
+        View Details
+      </button>
+    </motion.div>
+  );
+}
+
+// Modern Stat Progress Card
+function StatProgressCard({ title, active, inactive, percentage, icon }: any) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.03 }}
+      className="p-6 bg-white rounded-xl shadow-lg flex flex-col gap-3"
+    >
+      <div className="flex items-center gap-2">
+        <div className="text-xl">{icon}</div>
+        <h2 className="font-semibold text-lg">{title}</h2>
+      </div>
+      <div className="w-full h-6 rounded-full bg-gray-200 mt-2 overflow-hidden">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${percentage}%` }}
+          transition={{ duration: 1 }}
+          className="h-full bg-blue-500 text-white text-xs flex items-center justify-center"
+        >
+          {percentage.toFixed(0)}%
+        </motion.div>
+      </div>
+      <div className="flex justify-between text-sm mt-2">
+        <span>Active: {active}</span>
+        <span>Inactive: {inactive}</span>
+      </div>
+    </motion.div>
   );
 }

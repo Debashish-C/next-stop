@@ -6,13 +6,13 @@ const {
   updateBus,
   deleteBus,
 } = require("../controller/bus.controller");
-const { clerkAuthMiddleware } = require("../auth/clerk.middleware");
+// const { clerkAuthMiddleware } = require("../auth/clerk.middleware");
 
 const router = express.Router();
-router.use(clerkAuthMiddleware);
+// router.use(clerkAuthMiddleware);
 
-router.post("/", createBus);
-router.get("/", getAllBuses);
+router.post("/create-bus", createBus);
+router.post("/get-buses", getAllBuses);
 router.get("/:id", getBusById);
 router.patch("/:id", updateBus);
 router.delete("/:id", deleteBus);

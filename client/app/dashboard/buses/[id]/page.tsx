@@ -1,129 +1,187 @@
 "use client";
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
+import { FiChevronDown, FiChevronUp, FiTruck, FiUser } from "react-icons/fi";
 
 const bus23 = {
   number: "234022OD",
-  company: "mahindra",
+  company: "Mahindra",
   revenue: "40000",
   maintanance: "2300",
   status: true,
   images: ["/bus.jpeg", "/bus2.jpeg"],
-  routes: ["bhopal", "ketrich", "road43", "nagpur"],
+  routes: ["Bhopal", "Ketrich", "Road43", "Nagpur"],
+  driver: { name: "Ramesh Kumar", image: "/driver.png" },
+  conductor: { name: "Suresh Sharma", image: "/driver.png" },
 };
+
+//fetch the specific bus details with id need to implement this
+// useEffect(() => {}, []);
 
 function Page() {
   const [detailRoutes, setDetailsRoutes] = useState(false);
+
   return (
-    <div className="w-full  flex flex-col gap-4 p-8">
-      <h1 className="text-xl font-semibold p-4">
-        BUS NUMBER : <span className="font-sans">{bus23.number}</span>
+    <div className="p-8 bg-gray-50 min-h-screen flex flex-col gap-8">
+      {/* Header */}
+      <h1 className="text-2xl font-bold flex items-center gap-2">
+        <FiTruck /> BUS NUMBER:{" "}
+        <span className="text-blue-600">{bus23.number}</span>
       </h1>
-      <div className="w-full flex gap-4 p-5 justify-start">
-        {bus23.images.map((value, indexe) => (
-          <Image
-            className="border bg-slate-100 rounded-md"
-            key={indexe}
-            src={value}
-            alt="bus Image"
-            width={400}
-            height={300}
-          />
+
+      {/* Image Gallery */}
+      <div className="flex flex-wrap gap-4 justify-start">
+        {bus23.images.map((src, idx) => (
+          <motion.div
+            key={idx}
+            className="relative w-[400px] h-[250px] rounded-lg overflow-hidden shadow-lg"
+            whileHover={{ scale: 1.03 }}
+          >
+            <Image src={src} alt={`Bus ${idx}`} fill className="object-cover" />
+          </motion.div>
         ))}
       </div>
-      <div className="w-full flex justify-start p-6 gap-4 items-center">
-        <div className="flex flex-col gap-6 p-4 min-w-92 border rounded-lg bg-slate-100 justify-around items-center">
-          <div className="flex w-full justify-between items-center">
-            <h1 className="font-semibold font-mono">Revenue</h1>
-            <select name="" id="">
-              <option value="">Today</option>
-              <option value="">Weak</option>
-              <option value="">Month</option>
-              <option value="">Yearly</option>
+
+      {/* Revenue & Maintenance Cards */}
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Revenue Card */}
+        <motion.div
+          className="flex-1 p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-xl shadow-lg flex flex-col gap-4"
+          whileHover={{ scale: 1.02 }}
+        >
+          <div className="flex justify-between items-center">
+            <h2 className="font-semibold text-lg">Revenue</h2>
+            <select className="border rounded-md p-1 bg-white">
+              <option>Today</option>
+              <option>Week</option>
+              <option>Month</option>
+              <option>Year</option>
             </select>
           </div>
-          <div className="">
-            <h1 className="text-2xl text-green-500 font-bold">23000</h1>
-          </div>
-          <div className="w-full flex justify-between items-center">
-            <button className="pl-3 pr-3 p-2 rounded-lg bg-blue-500 text-sm font-thin text-white">
+          <h1 className="text-3xl font-bold text-green-600">
+            ₹ {bus23.revenue}
+          </h1>
+          <div className="flex justify-between">
+            <button className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">
               Receipt
             </button>
-            <button className="pl-3 pr-3 p-2 text-sm border-slate-300 rounded-lg shadow-sm hover:bg-blue-100 border bg-slate-50 text-black">
+            <button className="bg-white border px-4 py-2 rounded-lg shadow hover:bg-green-50 transition">
               Add Revenue
             </button>
           </div>
-        </div>
-        <div className="flex flex-col p-6 gap-4 border min-w-92 rounded-lg bg-slate-100 justify-around items-center">
-          <div className="flex w-full justify-between items-center">
-            <h1 className="font-semibold font-mono">Maintanance</h1>
-            <select name="" id="">
-              <option value="">Today</option>
-              <option value="">Weak</option>
-              <option value="">Month</option>
-              <option value="">Yearly</option>
+        </motion.div>
+
+        {/* Maintenance Card */}
+        <motion.div
+          className="flex-1 p-6 bg-gradient-to-br from-red-100 to-red-200 rounded-xl shadow-lg flex flex-col gap-4"
+          whileHover={{ scale: 1.02 }}
+        >
+          <div className="flex justify-between items-center">
+            <h2 className="font-semibold text-lg">Maintenance</h2>
+            <select className="border rounded-md p-1 bg-white">
+              <option>Today</option>
+              <option>Week</option>
+              <option>Month</option>
+              <option>Year</option>
             </select>
           </div>
-          <div className="">
-            <h1 className="text-2xl text-red-500 font-bold">3000</h1>
-          </div>
-          <div className="w-full flex justify-between">
-            <button className="pl-3 pr-3 p-2 rounded-lg hover:bg-blue-600  bg-blue-500 text-sm font-thin text-white">
+          <h1 className="text-3xl font-bold text-red-600">
+            ₹ {bus23.maintanance}
+          </h1>
+          <div className="flex justify-between">
+            <button className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
               Receipt
             </button>
-            <button className="pl-3 pr-3 p-2 text-sm border-slate-300 rounded-lg shadow-sm hover:bg-blue-100 border bg-slate-50 text-black">
-              Add Revenue
+            <button className="bg-white border px-4 py-2 rounded-lg shadow hover:bg-red-50 transition">
+              Add Maintenance
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
-      <div className="p-6 border flex flex-col gap-4 border-gray-200  max-w-5xl rounded-lg">
-        <h1 className="text-xl font-semibold">Routes</h1>
-        <div className="flex justify-around border p-2 bg-slate-100 rounded-md items-center">
-          <h1>Source : {bus23.routes[0]}</h1>
-          <h1>Destination : {bus23.routes[bus23.routes.length - 1]}</h1>
+
+      {/* Routes Section */}
+      <div className="bg-white rounded-xl shadow-lg p-6 flex flex-col gap-4 max-w-3xl">
+        <div className="flex justify-between items-center">
+          <h2 className="font-semibold text-xl">Routes</h2>
           <button
             onClick={() => setDetailsRoutes((p) => !p)}
-            className="pl-3 pr-3 p-2 border rounded-md"
+            className="flex items-center gap-2 px-3 py-1 border rounded-md hover:bg-gray-100 transition"
           >
-            Detail Route
+            {detailRoutes ? (
+              <>
+                Hide Details <FiChevronUp />
+              </>
+            ) : (
+              <>
+                Show Details <FiChevronDown />
+              </>
+            )}
           </button>
         </div>
-        <div className="flex flex-col w-full gap-2">
-          {detailRoutes &&
-            bus23.routes.map((value, index) => (
-              <div
-                key={index}
-                className="border bg-slate-100 pl-4 pr-4 p-2 rounded-md"
+        <div className="flex justify-between p-3 bg-gray-100 rounded-md">
+          <span>Source: {bus23.routes[0]}</span>
+          <span>Destination: {bus23.routes[bus23.routes.length - 1]}</span>
+        </div>
+        {detailRoutes && (
+          <div className="flex flex-col gap-2 mt-2">
+            {bus23.routes.map((route, idx) => (
+              <motion.div
+                key={idx}
+                className="p-2 border rounded-md bg-gray-50 flex justify-between items-center"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.05 }}
               >
-                <h1>Bus Station : {value}</h1>
-                {/* <h1>Approax Time : {}</h1> */}
-              </div>
+                <span>Station: {route}</span>
+                {/* Future: Approax Time */}
+              </motion.div>
             ))}
-        </div>
+          </div>
+        )}
       </div>
-      {/* <div className="flex justify-around items-center">
-        <div className="flex flex-col gap-2 ">
-          <Image
-            src="/driver.png"
-            alt="driver image"
-            width={100}
-            height={100}
-            className="rounded-b-full p-2 bg-slate-100"
-          />
-          <h1 className="text-center text-xl">Driver</h1>
-        </div>
-        <div className="flex flex-col gap-2 ">
-          <Image
-            src="/driver.png"
-            alt="driver image"
-            width={100}
-            height={100}
-            className="rounded-b-full p-2 bg-slate-100"
-          />
-          <h1 className="text-center text-xl">Contractor</h1>
-        </div> */}
-      {/* </div> */}
+
+      {/* Driver & Conductor Cards */}
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Driver */}
+        <motion.div
+          className="flex-1 p-4 bg-blue-50 rounded-xl shadow-lg flex flex-col items-center gap-2"
+          whileHover={{ scale: 1.02 }}
+        >
+          <div className="w-24 h-24 relative rounded-full overflow-hidden bg-gray-100 shadow-md">
+            <Image
+              src={bus23.driver.image}
+              alt="Driver"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <h3 className="font-semibold">{bus23.driver.name}</h3>
+          <span className="text-gray-500 flex items-center gap-1">
+            <FiUser /> Driver
+          </span>
+        </motion.div>
+
+        {/* Conductor */}
+        <motion.div
+          className="flex-1 p-4 bg-yellow-50 rounded-xl shadow-lg flex flex-col items-center gap-2"
+          whileHover={{ scale: 1.02 }}
+        >
+          <div className="w-24 h-24 relative rounded-full overflow-hidden bg-gray-100 shadow-md">
+            <Image
+              src={bus23.conductor.image}
+              alt="Conductor"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <h3 className="font-semibold">{bus23.conductor.name}</h3>
+          <span className="text-gray-500 flex items-center gap-1">
+            <FiUser /> Conductor
+          </span>
+        </motion.div>
+      </div>
     </div>
   );
 }

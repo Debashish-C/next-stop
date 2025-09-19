@@ -2,8 +2,8 @@ const { prisma } = require("../prisma/client");
 
 const createBus = async (req, res) => {
   try {
-    const managerId = req.user.id;
-    const { name, numberPlate, route } = req.body;
+    // const managerId = req.user.id;
+    const { managerId, name, numberPlate, route } = req.body;
 
     const bus = await prisma.bus.create({
       data: { name, numberPlate, route, managerId },
@@ -17,7 +17,7 @@ const createBus = async (req, res) => {
 
 const getAllBuses = async (req, res) => {
   try {
-    const managerId = req.user.id;
+    const { managerId } = req.body;
     const buses = await prisma.bus.findMany({
       where: { managerId },
       include: {
@@ -37,7 +37,7 @@ const getAllBuses = async (req, res) => {
 
 const getBusById = async (req, res) => {
   try {
-    const managerId = req.user.id;
+    const managerId = req.body;
     const busId = parseInt(req.params.id);
 
     const bus = await prisma.bus.findFirst({

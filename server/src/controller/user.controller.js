@@ -8,6 +8,15 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: "Missing id or email" });
     }
 
+    const checkingUser = await prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+
+    if (checkingUser) {
+      return res.status(200).send({ message: "User is Already Registered" });
+    }
     const user = await prisma.user.create({
       data: {
         id,

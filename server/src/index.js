@@ -12,6 +12,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get("/", (req, res) => {
+  res.send("Hey The Api's Are working");
+});
+
 app.use("/buses", busRouter);
 // app.use("/drivers", driverRouter);
 // app.use("/contractors", contractorRouter);
